@@ -1,0 +1,76 @@
+<!doctype html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#050505">
+  <meta name="description" content="Một hành trình Giáng sinh nho nhỏ của Ngô Khoa.">
+  <title>Christmas · Ngô Khoa</title>
+  <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="css/styles.css">
+  <script type="module" src="js/app.js"></script>
+</head>
+<body>
+  <div class="ambient ambient--one" aria-hidden="true"></div>
+  <div class="ambient ambient--two" aria-hidden="true"></div>
+  <canvas id="snow-canvas" aria-hidden="true"></canvas>
+  <div class="led-string led-string--top" aria-hidden="true"></div>
+  <div class="led-string led-string--bottom" aria-hidden="true"></div>
+
+  <header class="topbar">
+    <div class="christmas-countdown" id="christmas-countdown" aria-live="polite" role="status">
+      <span id="countdown-main">còn <strong id="countdown-time">--:--:--</strong> là đến giáng sinh rùi</span>
+      <span id="christmas-arrived" hidden>giáng sinh đến rùi!</span>
+    </div>
+    <div class="topbar-right">
+      <button class="icon-button fullscreen-button" type="button" data-action="fullscreen" aria-label="Bật hoặc thoát toàn màn hình" title="Toàn màn hình">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 3H3v5M16 3h5v5M21 16v5h-5M3 16v5h5"/></svg>
+      </button>
+    </div>
+  </header>
+
+  <main id="app" aria-live="off">
+    <div id="pages" class="pages" aria-label="Hành trình Giáng sinh"></div>
+  </main>
+
+  <div id="persistent-player" class="persistent-player" aria-label="Trình phát nhạc">
+    <div class="player-art" aria-hidden="true"><span class="player-art-star">✦</span><span class="player-art-ring"></span></div>
+    <div class="player-meta">
+      <span class="player-kicker"><span class="player-state-dot is-idle" id="dock-status-dot" aria-label="Chưa phát nhạc" title="Chưa phát nhạc"></span>đang phát</span>
+      <strong id="dock-track-title">Chưa chọn nhạc</strong>
+      <span id="dock-track-artist">Playlist đang chờ bạn</span>
+      <small id="dock-time" class="player-time">0:00 / 0:00</small>
+    </div>
+    <div class="player-controls">
+      <button type="button" class="mini-control" data-action="music-prev" aria-label="Bài trước" title="Bài trước"><span aria-hidden="true">‹</span></button>
+      <button type="button" class="mini-control mini-control--play" data-action="music-toggle" aria-label="Phát hoặc tạm dừng" title="Phát / tạm dừng"><span id="dock-play-icon" aria-hidden="true">▶</span></button>
+      <button type="button" class="mini-control" data-action="music-next" aria-label="Bài tiếp theo" title="Bài tiếp theo"><span aria-hidden="true">›</span></button>
+    </div>
+    <div class="player-progress" aria-label="Tiến trình bài nhạc">
+      <span id="dock-progress"></span>
+      <input id="dock-seek" type="range" min="0" max="1000" step="1" value="0" aria-label="Tua đến thời điểm trong bài nhạc" aria-valuetext="0:00 / 0:00" disabled>
+    </div>
+  </div>
+  <button type="button" id="player-reopen" class="player-reopen" data-action="show-player" data-hidden-side="right" aria-label="Mở bảng nhạc" title="Mở bảng nhạc" hidden>♫</button>
+
+  <!-- YouTube source stays off-screen: the interface shows the vinyl artwork, never a video window. -->
+  <div id="youtube-player-shell" class="youtube-player-shell" aria-hidden="true" tabindex="-1">
+    <div class="youtube-player-frame" id="youtube-player-frame"></div>
+  </div>
+
+  <footer class="journey-nav" aria-label="Điều hướng trang">
+    <button type="button" class="nav-arrow" data-action="prev" id="prev-button" aria-label="Trang trước">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m15 18-6-6 6-6"/></svg><span>Quay lại</span>
+    </button>
+    <div class="nav-center">
+      <div id="page-dots" class="page-dots" aria-label="Chọn trang"></div>
+    </div>
+    <button type="button" class="nav-arrow nav-arrow--next" data-action="next" id="next-button" aria-label="Trang tiếp theo">
+      <span>Kế tiếp</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg>
+    </button>
+  </footer>
+
+  <audio id="persistent-audio" preload="none"></audio>
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+</body>
+</html>
