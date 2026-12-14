@@ -1,0 +1,89 @@
+<!doctype html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <meta name="theme-color" content="#050505">
+  <title>Sổ khách ghé thăm · Winter Note</title>
+  <style>
+    :root{color-scheme:dark;--bg:#050505;--panel:#101310;--line:#2b342b;--lime:#d9ff8f;--text:#f2f3ed;--muted:#a2aaa0;--danger:#ff8888}
+    *{box-sizing:border-box}body{margin:0;min-height:100vh;background:radial-gradient(ellipse at 80% 0%,#10241a 0,transparent 45%),var(--bg);color:var(--text);font-family:system-ui,-apple-system,"Segoe UI",sans-serif;padding:28px clamp(14px,3vw,42px) 60px}
+    .wrap{max-width:1000px;margin:0 auto}.top{display:flex;justify-content:space-between;gap:18px;align-items:center;border-bottom:1px solid #222;padding-bottom:20px;margin-bottom:24px}.kicker{color:var(--lime);font-size:11px;letter-spacing:.13em;text-transform:uppercase;font-weight:800}.top h1{margin:8px 0 0;font-size:clamp(26px,5vw,42px);letter-spacing:-.04em}.hint{color:var(--muted);font-size:13px;line-height:1.55;max-width:740px}
+    .card{border:1px solid var(--line);border-radius:16px;background:rgba(15,18,15,.92);padding:clamp(14px,2.5vw,22px);margin:18px 0;box-shadow:0 18px 50px rgba(0,0,0,.18)}.row{display:flex;gap:10px;align-items:center;flex-wrap:wrap}.token{flex:1;min-width:min(100%,240px);padding:12px 13px;border:1px solid #343b32;border-radius:10px;background:#070907;color:var(--text);font:inherit}.btn{padding:11px 14px;border:1px solid #46513e;border-radius:10px;background:transparent;color:var(--text);font:700 13px system-ui;cursor:pointer}.btn.primary{background:var(--lime);border-color:var(--lime);color:#10200e}.btn:disabled{opacity:.4;cursor:not-allowed}.status{font-size:13px;color:var(--muted);margin-top:10px}.status.error{color:var(--danger)}.stats{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}.stat{border:1px solid var(--line);background:#080b08;border-radius:12px;padding:16px}.stat small{display:block;color:var(--muted);font-size:12px}.stat strong{display:block;color:var(--lime);font-size:clamp(28px,5vw,42px);font-variant-numeric:tabular-nums;margin-top:6px}.section-title{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:12px}.section-title h2{margin:0;font-size:20px}.wish{border-top:1px solid #283027;padding:15px 0}.wish:first-child{border-top:0}.wish-head{display:flex;justify-content:space-between;gap:10px;color:var(--muted);font-size:12px;margin-bottom:7px}.wish p{white-space:pre-wrap;overflow-wrap:anywhere;margin:0;line-height:1.65}.empty{color:var(--muted);padding:16px 0}.footer-note{font-size:12px;color:var(--muted);line-height:1.55}
+    @media(max-width:560px){body{padding-top:18px}.top{align-items:flex-start}.stats{grid-template-columns:1fr 1fr}.row .btn{flex:1}.wish-head{flex-direction:column;gap:3px}}
+  </style>
+</head>
+<body>
+  <main class="wrap">
+    <header class="top"><div><div class="kicker">Winter Note · Admin</div><h1>Sổ lời chúc & lượt ghé thăm</h1><p class="hint">Trang quản trị riêng. Mã truy cập chỉ được giữ trong bộ nhớ của tab hiện tại, không được lưu vào localStorage.</p></div><a class="btn" href="./" style="text-decoration:none;white-space:nowrap">← về website</a></header>
+    <section class="card" aria-labelledby="auth-title">
+      <h2 id="auth-title" style="margin:0 0 10px;font-size:18px">Mã quản trị</h2>
+      <form id="auth-form" class="row"><input id="admin-token" class="token" type="password" autocomplete="current-password" placeholder="Nhập ADMIN_TOKEN đã cấu hình trên hosting" required><button class="btn primary" type="submit">Mở sổ</button></form>
+      <div id="status" class="status" role="status" aria-live="polite">Bạn cần cấu hình ADMIN_TOKEN trên hosting trước.</div>
+    </section>
+    <section id="dashboard" hidden>
+      <div class="stats"><div class="stat"><small>Trình duyệt / thiết bị đã ghé thăm (ước tính)</small><strong id="visitors-total">—</strong></div><div class="stat"><small>Lời chúc đã nhận</small><strong id="wishes-total">—</strong></div></div>
+      <section class="card"><div class="section-title"><h2>Lời chúc mới nhất</h2><div class="row"><button class="btn" id="export-btn" type="button">Xuất toàn bộ TXT</button><button class="btn" id="refresh-btn" type="button">Làm mới</button></div></div><div id="wish-list"><div class="empty">Chưa tải dữ liệu.</div></div><div class="row" style="justify-content:center;margin-top:8px"><button class="btn" id="more-btn" type="button">Tải thêm lời chúc</button></div><p class="footer-note">Dữ liệu được lưu ẩn danh: không lưu tên hoặc email. Bộ đếm dựa trên ID ngẫu nhiên trong trình duyệt; một người dùng nhiều trình duyệt có thể được tính nhiều lần.</p></section>
+    </section>
+  </main>
+<script>
+(() => {
+  const $ = (id) => document.getElementById(id);
+  const form = $('auth-form'), tokenInput = $('admin-token'), status = $('status'), dashboard = $('dashboard');
+  const list = $('wish-list'), more = $('more-btn'), exportButton = $('export-btn');
+  let token = '', offset = 0, totalWishes = 0, loaded = [], loading = false;
+  const setStatus = (text, isError = false) => { status.textContent = text; status.classList.toggle('error', isError); };
+  async function apiPage(start, limit = 100) {
+    const response = await fetch(`/api/admin-data?offset=${start}&limit=${limit}`, {headers:{Authorization:`Bearer ${token}`,Accept:'application/json'},cache:'no-store'});
+    const data = await response.json().catch(() => ({}));
+    if (!response.ok || !data.ok) throw new Error(data.error || `HTTP ${response.status}`);
+    return data;
+  }
+  function appendWishes(wishes) {
+    if (!wishes.length && loaded.length === 0) { list.innerHTML = '<div class="empty">Chưa có lời chúc nào.</div>'; return; }
+    if (loaded.length === wishes.length && wishes.length === 0) return;
+    if (loaded.length === 0) list.replaceChildren();
+    for (const wish of wishes) {
+      const article = document.createElement('article'); article.className = 'wish';
+      const head = document.createElement('div'); head.className = 'wish-head';
+      const number = document.createElement('strong'); number.textContent = `Lời chúc #${String(wish.id).padStart(4,'0')}`;
+      const date = document.createElement('span'); date.textContent = wish.createdAt || 'Không có thời gian';
+      const message = document.createElement('p'); message.textContent = wish.message;
+      head.append(number,date); article.append(head,message); list.append(article);
+    }
+  }
+  async function loadPage(reset = false) {
+    if (loading) return; loading = true; more.disabled = true; exportButton.disabled = true;
+    try {
+      if (reset) { offset = 0; loaded = []; list.replaceChildren(); }
+      const data = await apiPage(offset);
+      $('visitors-total').textContent = Number(data.visitors || 0).toLocaleString('vi-VN');
+      $('wishes-total').textContent = Number(data.totalWishes || 0).toLocaleString('vi-VN');
+      totalWishes = Number(data.totalWishes || 0);
+      appendWishes(data.wishes || []); loaded.push(...(data.wishes || [])); offset += (data.wishes || []).length;
+      dashboard.hidden = false;
+      more.hidden = offset >= totalWishes;
+      setStatus(`Đã tải ${loaded.length}/${totalWishes} lời chúc.`, false);
+    } catch (error) {
+      setStatus(error instanceof Error ? error.message : 'Không đọc được dữ liệu.', true);
+      if (reset) dashboard.hidden = true;
+    } finally { loading = false; more.disabled = false; exportButton.disabled = false; }
+  }
+  form.addEventListener('submit', async (event) => { event.preventDefault(); token = tokenInput.value; await loadPage(true); });
+  more.addEventListener('click', () => loadPage(false));
+  $('refresh-btn').addEventListener('click', () => loadPage(true));
+  exportButton.addEventListener('click', async () => {
+    if (!token) return;
+    exportButton.disabled = true; setStatus('Đang lấy tất cả lời chúc để xuất TXT…');
+    try {
+      const all = []; let start = 0; const pageSize = 100;
+      while (start < totalWishes) { const data = await apiPage(start, pageSize); all.push(...(data.wishes || [])); start += (data.wishes || []).length; if (!(data.wishes || []).length) break; }
+      const text = ['SỔ LỜI CHÚC ẨN DANH', `Tổng lượt khách: ${$('visitors-total').textContent}`, `Tổng lời chúc: ${all.length}`, ''].concat(all.slice().reverse().map((wish) => `Lời chúc ẩn danh số #${String(wish.id).padStart(4,'0')}\nThời gian: ${wish.createdAt || ''}\nNgười thứ ${wish.id} gửi lời chúc:\n${wish.message}\n`)).join('\n');
+      const blob = new Blob([text], {type:'text/plain;charset=utf-8'}); const url = URL.createObjectURL(blob); const a = document.createElement('a'); a.href = url; a.download = 'wishes-export.txt'; a.click(); URL.revokeObjectURL(url); setStatus(`Đã xuất ${all.length} lời chúc thành TXT.`);
+    } catch (error) { setStatus(error instanceof Error ? error.message : 'Không xuất được TXT.', true); }
+    finally { exportButton.disabled = false; }
+  });
+})();
+</script>
+</body>
+</html>

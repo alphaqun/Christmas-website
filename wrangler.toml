@@ -1,0 +1,9 @@
+name = "christmas-personal-website"
+pages_build_output_dir = "."
+compatibility_date = "2026-12-14"
+
+# After creating the D1 database, replace the placeholder below with its actual ID.
+[[d1_databases]]
+binding = "DB"
+database_name = "christmas-personal-db"
+database_id = "00000000-0000-0000-0000-000000000000"

@@ -1,0 +1,4 @@
+# SỔ LỜI CHÚC ẨN DANH
+# Local-only file; Cloudflare deployment stores shared entries in D1.
+# Không lưu tên, email hoặc địa chỉ IP trong file này.
+
